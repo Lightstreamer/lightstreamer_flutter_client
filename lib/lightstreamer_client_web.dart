@@ -3404,9 +3404,10 @@ abstract class MpnDeviceListener {
  * the MPN subscription switches to "triggered" state and a single push notification is sent. Once triggered, no other push notifications are sent.<BR>
  * When an MpnSubscription is subscribed on the server, it acquires a permanent subscription ID that the server later uses to identify the same
  * MPN subscription on subsequent sessions.<BR>
- * An MpnSubscription uses explicit item and field lists, with the same naming
- * and validation rules as [Subscription]. Both lists must be configured before
- * it is submitted to a [LightstreamerClient].<BR>
+ * An MpnSubscription uses explicit item and field lists. Each name must be
+ * non-empty and must not contain spaces (U+0020); other characters are preserved
+ * verbatim. 
+ * Both lists must be configured before it is submitted to a [LightstreamerClient].<BR>
  * An MpnSubscription object can also be provided by the client to represent a pre-existing MPN subscription on the server. In fact, differently than real-time
  * subscriptions, MPN subscriptions are persisted on the server's MPN Module database and survive the session they were created on.<BR>
  * MPN subscriptions are associated with the MPN device, and after the device has been registered the client retrieves pre-existing MPN subscriptions from the
@@ -3433,8 +3434,7 @@ class MpnSubscription {
    * **Throws** IllegalArgumentException If no or invalid subscription mode is passed.
    * 
    * **Throws** IllegalArgumentException if exactly one list is null, either
-   * configured list is empty, or a name in a list is empty. Both lists may be
-   * null initially; configure both before subscribing.
+   * configured list is empty, or a name in a list is empty or contains spaces (U+0020). Both lists may be null initially; configure both before subscribing.
    * 
    * **Throws** IllegalArgumentException if the specified list is invalid.
    */
@@ -3444,8 +3444,18 @@ class MpnSubscription {
   external factory MpnSubscription._(
       String mode, JSArray<JSString>? items, JSArray<JSString>? fields);
 
+  /**
+   * Creates an MPN subscription by copying an ordinary [Subscription].
+   *
+   * **Throws** IllegalArgumentException if a copied name is empty or contains spaces (U+0020).
+   */
   external factory MpnSubscription.fromSubscription(Subscription subscription);
 
+  /**
+   * Creates a new MPN subscription by copying an existing one.
+   *
+   * **Throws** IllegalArgumentException if a copied name is empty or contains spaces (U+0020).
+   */
   external factory MpnSubscription.fromMpnSubscription(MpnSubscription subscription);
 }
 
@@ -3503,7 +3513,7 @@ extension MpnSubscriptionExt on MpnSubscription {
   /**
    * Sets the field names to be subscribed to through Lightstreamer Server.
    * Passing null leaves the list unconfigured. Each name must be non-empty,
-   * and the configured list must not be empty.
+   * must not contain spaces (U+0020), and the configured list must not be empty.
    * 
    * **Lifecycle** This method can only be called while the MpnSubscription
    * instance is in its "inactive" state.
@@ -3514,8 +3524,8 @@ extension MpnSubscriptionExt on MpnSubscription {
    * 
    * - [fields] an array of fields to be subscribed to through the server. 
    * 
-   * **Throws** IllegalArgumentException if the list is empty or contains an
-   * empty name.
+   * **Throws** IllegalArgumentException if the list is empty or contains a name
+   * that is empty or contains spaces (U+0020). The previous list is unchanged.
    * 
    * **Throws** IllegalStateException if the MpnSubscription is currently 
    * "active".
@@ -3528,7 +3538,7 @@ extension MpnSubscriptionExt on MpnSubscription {
   /**
    * Sets the item names to be subscribed to through Lightstreamer Server.
    * Passing null leaves the list unconfigured. Each name must be non-empty,
-   * and the configured list must not be empty.
+   * must not contain spaces (U+0020), and the configured list must not be empty.
    * 
    * **Lifecycle** This method can only be called while the MpnSubscription
    * instance is in its "inactive" state.
@@ -3539,8 +3549,8 @@ extension MpnSubscriptionExt on MpnSubscription {
    * 
    * - [items] an array of items to be subscribed to through the server. 
    * 
-   * **Throws** IllegalArgumentException if the list is empty or contains an
-   * empty name.
+   * **Throws** IllegalArgumentException if the list is empty or contains a name
+   * that is empty or contains spaces (U+0020). The previous list is unchanged.
    * 
    * **Throws** IllegalStateException if the MpnSubscription is currently 
    * "active".

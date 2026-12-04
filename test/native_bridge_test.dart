@@ -147,6 +147,44 @@ void main() {
     await expectLater(client.subscribe(sub), throwsStateError);
   });
 
+  test('MPN configuration rejects only empty names and ASCII spaces', () {
+    const names = ['42', '&=|%', 'a\tb', 'a\u00a0b'];
+    final sub = MpnSubscription('MERGE', ['item'], ['field']);
+    sub.setItems(names);
+    sub.setFields(names);
+    for (final name in ['', ' leading', 'trailing ', 'embedded space']) {
+      final invalid = ['valid', name];
+      expect(() => sub.setItems(invalid), throwsArgumentError);
+      expect(() => sub.setFields(invalid), throwsArgumentError);
+      expect(sub.getItems(), names);
+      expect(sub.getFields(), names);
+      expect(
+          () => MpnSubscription('MERGE', invalid, names), throwsArgumentError);
+      expect(
+          () => MpnSubscription('MERGE', names, invalid), throwsArgumentError);
+      if (name.isNotEmpty) {
+        final invalidItems = Subscription('MERGE', invalid, names);
+        final invalidFields = Subscription('MERGE', names, invalid);
+        expect(() => MpnSubscription.fromSubscription(invalidItems),
+            throwsArgumentError);
+        expect(() => MpnSubscription.fromSubscription(invalidFields),
+            throwsArgumentError);
+      }
+    }
+
+    final converted =
+        MpnSubscription.fromSubscription(Subscription('MERGE', names, names));
+    final copied = MpnSubscription.fromMpnSubscription(converted);
+    expect(copied.getItems(), names);
+    expect(copied.getFields(), names);
+    expect(() => sub.setItems([]), throwsArgumentError);
+    expect(() => sub.setFields([]), throwsArgumentError);
+    sub.setItems(null);
+    final partial = MpnSubscription.fromMpnSubscription(sub);
+    expect(partial.getItems(), isNull);
+    expect(partial.getFields(), names);
+  });
+
   test('failed native submission restores inactive state', () async {
     final client = LightstreamerClient(null, null);
     final sub = Subscription('MERGE', ['one'], ['field']);
@@ -255,7 +293,7 @@ void main() {
     expect(subListener.events, hasLength(9));
   });
 
-  test('server-created MPN subscriptions decode typed explicit lists',
+  test('server-created MPN names are preserved but validated when copied',
       () async {
     messenger.setMockMethodCallHandler(_methods, (call) async {
       if (call.method == 'LightstreamerClient.getMpnSubscriptions') {
@@ -263,10 +301,34 @@ void main() {
           'result': <String>[],
           'extra': [
             {
-              'id': 'server-created',
+              'id': 'server-created-items',
               'mode': 'MERGE',
               'items': <Object?>['item one', '42'],
+              'fields': <Object?>['field'],
+              'statusTs': 1,
+              'status': 'SUBSCRIBED',
+            },
+            {
+              'id': 'server-created-fields',
+              'mode': 'MERGE',
+              'items': <Object?>['item'],
               'fields': <Object?>['field one'],
+              'statusTs': 1,
+              'status': 'SUBSCRIBED',
+            },
+            {
+              'id': 'server-created-empty-items',
+              'mode': 'MERGE',
+              'items': <Object?>[],
+              'fields': <Object?>['field'],
+              'statusTs': 1,
+              'status': 'SUBSCRIBED',
+            },
+            {
+              'id': 'server-created-empty-fields',
+              'mode': 'MERGE',
+              'items': <Object?>['item'],
+              'fields': <Object?>[],
               'statusTs': 1,
               'status': 'SUBSCRIBED',
             }
@@ -277,12 +339,24 @@ void main() {
     });
     final subscriptions =
         await LightstreamerClient(null, null).getMpnSubscriptions();
-    final sub = subscriptions.single;
-    expect(sub.getItems(), ['item one', '42']);
-    expect(sub.getFields(), ['field one']);
-    expect(() => sub.setItems(null), throwsStateError);
-    expect(MpnSubscription.fromMpnSubscription(sub).getItems(),
-        ['item one', '42']);
+    expect(subscriptions.map((sub) => sub.getItems()), [
+      ['item one', '42'],
+      ['item'],
+      [],
+      ['item']
+    ]);
+    expect(subscriptions.map((sub) => sub.getFields()), [
+      ['field'],
+      ['field one'],
+      ['field'],
+      []
+    ]);
+    for (final sub in subscriptions) {
+      expect(() => sub.setItems(['invalid name']), throwsStateError);
+      expect(() => sub.setFields(['invalid name']), throwsStateError);
+      expect(
+          () => MpnSubscription.fromMpnSubscription(sub), throwsArgumentError);
+    }
   });
 
   test('MPN property events refresh explicit lists before notifying', () async {

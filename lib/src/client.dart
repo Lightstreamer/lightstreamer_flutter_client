@@ -33,6 +33,18 @@ List<String>? _copyNames(List<String>? names, String argument) {
   return names?.toList();
 }
 
+List<String>? _copyMpnNames(List<String>? names, String argument) {
+  if (names != null && names.isEmpty) {
+    throw ArgumentError.value(names, argument, 'The list must be non-empty');
+  }
+  if (names != null &&
+      names.any((name) => name.isEmpty || name.contains(' '))) {
+    throw ArgumentError.value(
+        names, argument, 'Names must be non-empty and must not contain spaces');
+  }
+  return names?.toList();
+}
+
 void _validateLists(String mode, List<String>? items, List<String>? fields,
     {bool mpn = false, bool submitting = false}) {
   if (!(mpn ? const ['MERGE', 'DISTINCT'] : const ['MERGE', 'DISTINCT', 'RAW', 'COMMAND'])
@@ -2926,9 +2938,10 @@ class MpnDevice {
  * the MPN subscription switches to "triggered" state and a single push notification is sent. Once triggered, no other push notifications are sent.<BR>
  * When an MpnSubscription is subscribed on the server, it acquires a permanent subscription ID that the server later uses to identify the same
  * MPN subscription on subsequent sessions.<BR>
- * An MpnSubscription uses explicit item and field lists, with the same naming
- * and validation rules as [Subscription]. Both lists must be configured before
- * it is submitted to a [LightstreamerClient].<BR>
+ * An MpnSubscription uses explicit item and field lists. Each name must be
+ * non-empty and must not contain spaces (U+0020); other characters are preserved
+ * verbatim. Both lists must be configured before it is submitted to a
+ * [LightstreamerClient].<BR>
  * An MpnSubscription object can also be provided by the client to represent a pre-existing MPN subscription on the server. In fact, differently than real-time
  * subscriptions, MPN subscriptions are persisted on the server's MPN Module database and survive the session they were created on.<BR>
  * MPN subscriptions are associated with the MPN device, and after the device has been registered the client retrieves pre-existing MPN subscriptions from the
@@ -2995,8 +3008,8 @@ class MpnSubscription {
    * **Throws** ArgumentError if no or invalid subscription mode is passed.
    * 
    * **Throws** ArgumentError if exactly one list is null, either configured list
-   * is empty, or a name in a list is empty. Both lists may be null initially;
-   * configure both before subscribing.
+   * is empty, or a name in a list is empty or contains spaces (U+0020). Both
+   * lists may be null initially; configure both before subscribing.
    * 
    * **Throws** ArgumentError if either configured list is invalid. MPN
    * subscriptions support only MERGE and DISTINCT modes.
@@ -3004,8 +3017,8 @@ class MpnSubscription {
   MpnSubscription(String mode, [ List<String>? items, List<String>? fields ]) : 
     _id = _nextMpnSubId(),
     _mode = mode, 
-    _items = _copyNames(items, 'items'),
-    _fields = _copyNames(fields, 'fields') {
+    _items = _copyMpnNames(items, 'items'),
+    _fields = _copyMpnNames(fields, 'fields') {
     _validateLists(mode, _items, _fields, mpn: true);
   }
 
@@ -3016,12 +3029,15 @@ class MpnSubscription {
    * Note that all of the methods used to describe the subscription to the server, except [setTriggerExpression] and [setNotificationFormat], can only be called while the instance is in the "inactive" state.
    * 
    * - [sub] The Subscription object to copy properties from.
+   *
+   * **Throws** ArgumentError if a copied list is empty or a copied name is
+   * empty or contains spaces (U+0020).
    */
   MpnSubscription.fromSubscription(Subscription sub) :
     _id = _nextMpnSubId(),
     _mode = sub.getMode(),
-    _items = sub.getItems()?.toList(),
-    _fields = sub.getFields()?.toList(),
+    _items = _copyMpnNames(sub.getItems(), 'items'),
+    _fields = _copyMpnNames(sub.getFields(), 'fields'),
     _dataAdapter = sub.getDataAdapter(),
     _bufferSize = sub.getRequestedBufferSize(),
     _requestedMaxFrequency = sub.getRequestedMaxFrequency() {
@@ -3036,12 +3052,15 @@ class MpnSubscription {
    * Note that all of the methods used to describe the subscription to the server, except [setTriggerExpression] and [setNotificationFormat], can only be called while the instance is in the "inactive" state.
    * 
    * - [sub] The MpnSubscription object to copy properties from.
+   *
+   * **Throws** ArgumentError if a copied list is empty or a copied name is
+   * empty or contains spaces (U+0020).
    */
   MpnSubscription.fromMpnSubscription(MpnSubscription sub) :
     _id = _nextMpnSubId(),
     _mode = sub.getMode(),
-    _items = sub.getItems()?.toList(),
-    _fields = sub.getFields()?.toList(),
+    _items = _copyMpnNames(sub.getItems(), 'items'),
+    _fields = _copyMpnNames(sub.getFields(), 'fields'),
     _dataAdapter = sub.getDataAdapter(),
     _bufferSize = sub.getRequestedBufferSize(),
     _requestedMaxFrequency = sub.getRequestedMaxFrequency(),
@@ -3176,7 +3195,7 @@ class MpnSubscription {
   /**
    * Sets the field names to be subscribed to through Lightstreamer Server.
    * Passing null leaves the list unconfigured. Each name must be non-empty,
-   * and the configured list must not be empty.
+   * must not contain spaces (U+0020), and the configured list must not be empty.
    * 
    * **Lifecycle** This method can only be called while the MpnSubscription
    * instance is in its "inactive" state.
@@ -3188,14 +3207,15 @@ class MpnSubscription {
    * 
    * - [fields] an array of fields to be subscribed to through the server. 
    * 
-   * **Throws** ArgumentError if the list is empty or contains an empty name.
+   * **Throws** ArgumentError if the list is empty or contains a name that is
+   * empty or contains spaces (U+0020). The previous list is unchanged.
    * 
    * **Throws** StateError if the MpnSubscription is currently
    * "active".
    */
   void setFields(List<String>? fields) {
     if (isActive()) throw StateError('Cannot configure an active MpnSubscription');
-    _fields = _copyNames(fields, 'fields');
+    _fields = _copyMpnNames(fields, 'fields');
   }
   /**
    * Returns the configured item list, or null if it has not been configured.
@@ -3208,7 +3228,7 @@ class MpnSubscription {
   /**
    * Sets the item names to be subscribed to through Lightstreamer Server.
    * Passing null leaves the list unconfigured. Each name must be non-empty,
-   * and the configured list must not be empty.
+   * must not contain spaces (U+0020), and the configured list must not be empty.
    * 
    * **Lifecycle** This method can only be called while the MpnSubscription
    * instance is in its "inactive" state.
@@ -3220,14 +3240,15 @@ class MpnSubscription {
    * 
    * - [items] an array of items to be subscribed to through the server. 
    * 
-   * **Throws** ArgumentError if the list is empty or contains an empty name.
+   * **Throws** ArgumentError if the list is empty or contains a name that is
+   * empty or contains spaces (U+0020). The previous list is unchanged.
    * 
    * **Throws** StateError if the MpnSubscription is currently
    * "active".
    */
   void setItems(List<String>? items) {
     if (isActive()) throw StateError('Cannot configure an active MpnSubscription');
-    _items = _copyNames(items, 'items');
+    _items = _copyMpnNames(items, 'items');
   }
   /**
    * Inquiry method that can be used to read the mode specified for this

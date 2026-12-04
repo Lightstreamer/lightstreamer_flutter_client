@@ -33,6 +33,15 @@ void main() {
   late BaseMpnSubscriptionListener subListener;
   LightstreamerClient.setLoggerProvider(new ConsoleLoggerProvider(ConsoleLogLevel.WARN));
 
+  test('MPN name validation', () {
+    const names = ['42', '&=|%', 'a\tb', 'a\u00a0b'];
+    final sub = MpnSubscription('MERGE', names, names);
+    expect(() => sub.setItems(['valid', 'invalid item']), throwsArgumentError);
+    expect(() => sub.setFields(['invalid field', 'valid']), throwsArgumentError);
+    expect(sub.getItems(), names);
+    expect(sub.getFields(), names);
+  });
+
   test('MpnSubscription ctors', () {
     var sub = Subscription('MERGE', ['i1', 'i2'], ['f1', 'f2']);
     sub.setDataAdapter('data');

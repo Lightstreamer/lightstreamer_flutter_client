@@ -46,16 +46,49 @@ void main() {
     expect(sub.getItems(), names);
     expect(sub.getFields(), ['key', 'command', ...names]);
     expect(sub.getCommandSecondLevelFields(), names);
-    final source = Subscription('MERGE', names, names);
+    final mpnNames = names.sublist(1);
+    final source = Subscription('MERGE', mpnNames, mpnNames);
     final mpn = MpnSubscription.fromSubscription(source);
     final copy = MpnSubscription.fromMpnSubscription(mpn);
-    expect(mpn.getItems(), names);
-    expect(copy.getFields(), names);
+    expect(mpn.getItems(), mpnNames);
+    expect(copy.getFields(), mpnNames);
     expect(() => Subscription('MERGE', names), throwsA(anything));
     expect(() => mpn.setItems(['']), throwsA(anything));
     expect(() => copy.setFields([]), throwsA(anything));
     sub.setCommandSecondLevelFields(null);
     expect(sub.getCommandSecondLevelFields(), isNull);
+  });
+
+  test('MPN configuration delegates name validation to the Web SDK', () {
+    const names = ['42', '&=|%', 'a\tb', 'a\u00a0b'];
+    final sub = MpnSubscription('MERGE', ['item'], ['field']);
+    sub.setItems(names);
+    sub.setFields(names);
+    for (final name in ['', ' leading', 'trailing ', 'embedded space']) {
+      final invalid = ['valid', name];
+      expect(() => sub.setItems(invalid), throwsA(anything),
+          reason: 'items: $name');
+      expect(() => sub.setFields(invalid), throwsA(anything),
+          reason: 'fields: $name');
+      expect(sub.getItems(), names);
+      expect(sub.getFields(), names);
+      expect(() => MpnSubscription('MERGE', invalid, names), throwsA(anything));
+      expect(() => MpnSubscription('MERGE', names, invalid), throwsA(anything));
+      if (name.isNotEmpty) {
+        final invalidItems = Subscription('MERGE', invalid, names);
+        final invalidFields = Subscription('MERGE', names, invalid);
+        expect(() => MpnSubscription.fromSubscription(invalidItems),
+            throwsA(anything));
+        expect(() => MpnSubscription.fromSubscription(invalidFields),
+            throwsA(anything));
+      }
+    }
+
+    final converted =
+        MpnSubscription.fromSubscription(Subscription('MERGE', names, names));
+    final copied = MpnSubscription.fromMpnSubscription(converted);
+    expect(copied.getItems(), names);
+    expect(copied.getFields(), names);
   });
 
   test('Dart string collections cross constructors and setters', () {
