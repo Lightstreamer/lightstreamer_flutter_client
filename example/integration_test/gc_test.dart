@@ -87,7 +87,7 @@ void main() {
     MpnSubscription? sub = MpnSubscription("MERGE", ['itm'], ['fld']);
     sub.setNotificationFormat(await getFormat());
     var ref = WeakReference(sub);
-    client.subscribeMpn(sub, false);
+    client.subscribeMpn(sub);
 
     sub = null;
 
@@ -105,7 +105,7 @@ void main() {
     await client.registerForMpn(device);
     MpnSubscription? mpnSub = MpnSubscription("MERGE", ['itm'], ['fld']);
     mpnSub.setNotificationFormat(await getFormat());
-    client.subscribeMpn(mpnSub, false);
+    client.subscribeMpn(mpnSub);
     Subscription? sub = Subscription("MERGE", ['itm'], ['fld']);
     client.subscribe(sub);
 

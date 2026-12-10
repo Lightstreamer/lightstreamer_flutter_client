@@ -41,6 +41,7 @@ import com.lightstreamer.log.ConsoleLoggerProvider;
 import java.net.HttpCookie;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -618,7 +619,6 @@ public class LightstreamerFlutterPlugin implements FlutterPlugin, MethodChannel.
         String requestedMaxFrequency = (String) options.get("requestedMaxFrequency");
         String trigger = (String) options.get("trigger");
         String format = (String) options.get("notificationFormat");
-        boolean coalescing = (boolean) call.argument("coalescing");
         MyMpnSubscription mySub = _mpnSubMap.get(mpnSubId);
         if (mySub == null) {
             MpnSubscription sub = new MpnSubscription(mode);
@@ -657,7 +657,7 @@ public class LightstreamerFlutterPlugin implements FlutterPlugin, MethodChannel.
         if (format != null) {
             sub.setNotificationFormat(format);
         }
-        client.subscribe(sub, coalescing);
+        client.subscribe(sub);
         result.success(null);
     }
 
@@ -1331,12 +1331,17 @@ class MyMpnSubscription {
         _sub = sub;
     }
 
+    @Nullable
+    static List<String> toChannelList(@Nullable String[] names) {
+        return names == null ? null : Arrays.asList(names);
+    }
+
     Map<String, Object> toMap() {
         Map<String, Object> dto = new HashMap<>();
         dto.put("id", _mpnSubId);
         dto.put("mode", _sub.getMode());
-        dto.put("items", _sub.getItems());
-        dto.put("fields", _sub.getFields());
+        dto.put("items", toChannelList(_sub.getItems()));
+        dto.put("fields", toChannelList(_sub.getFields()));
         dto.put("dataAdapter", _sub.getDataAdapter());
         dto.put("bufferSize", _sub.getRequestedBufferSize());
         dto.put("requestedMaxFrequency", _sub.getRequestedMaxFrequency());
@@ -1408,6 +1413,16 @@ class MyMpnDeviceListener implements MpnDeviceListener {
     @Override
     public void onSubscriptionsUpdated() {
         invoke("onSubscriptionsUpdated");
+    }
+
+    @Override
+    public void onMultipleUnsubscriptions() {
+        // TODO
+    }
+
+    @Override
+    public void onMultipleUnsubscriptionsError(int errorCode, @Nullable String errorMessage) {
+        // TODO
     }
 
     void invoke(String method, Map<String, Object> arguments) {
@@ -1495,10 +1510,10 @@ class MyMpnSubscriptionListener implements MpnSubscriptionListener {
                 arguments.put("value", _sub.getDataAdapter());
                 break;
             case "group":
-                arguments.put("value", _sub.getItems());
+                arguments.put("value", MyMpnSubscription.toChannelList(_sub.getItems()));
                 break;
             case "schema":
-                arguments.put("value", _sub.getFields());
+                arguments.put("value", MyMpnSubscription.toChannelList(_sub.getFields()));
                 break;
             case "notification_format":
                 arguments.put("value", _sub.getActualNotificationFormat());
@@ -1523,6 +1538,11 @@ class MyMpnSubscriptionListener implements MpnSubscriptionListener {
         arguments.put("errorMessage", message);
         arguments.put("propertyName", propertyName);
         invoke("onModificationError", arguments);
+    }
+
+    @Override
+    public void onModification() {
+        // TODO
     }
 
     void invoke(String method, Map<String, Object> arguments) {

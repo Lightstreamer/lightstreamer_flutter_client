@@ -19,7 +19,7 @@ let package = Package(
         .package(
             url: "https://github.com/Lightstreamer/Lightstreamer-lib-client-swift.git",
             // TODO: Upgrade to version for Server 8.0-alpha when it becomes available.
-            branch: "dev-tlcp2.6.0"
+            branch: "dev-5.4.0-tlcp2.6.0"
         )
     ],
     targets: [

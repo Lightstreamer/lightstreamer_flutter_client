@@ -3,6 +3,11 @@
 ## Unreleased
 *Requires Lightstreamer Server 8.0.0 or later.*
 
+**Breaking:** Call `subscribeMpn(sub)` instead of `subscribeMpn(sub, true)` or
+`subscribeMpn(sub, false)`. All new MPN activations coalesce, including calls
+that previously passed `false`. Existing server-side duplicates are not
+automatically cleaned up.
+
 **Breaking:** Removed item-group, field-schema and COMMAND second-level
 field-schema accessors. Use explicit item and field lists instead, including
 for MPN subscriptions. Lists and names must be non-empty when configured;

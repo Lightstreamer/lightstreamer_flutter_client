@@ -8,7 +8,7 @@ build/
 .build/
 .swiftpm/
 /darwin/lightstreamer_flutter_client/Package.resolved
-example/web/lightstreamer-*.js
+example/web/lightstreamer.min.js
 .vscode/
 
 doc/

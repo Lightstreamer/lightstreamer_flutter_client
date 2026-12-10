@@ -134,7 +134,7 @@ void main() {
     final client = LightstreamerClient(null, null);
     final sub = Subscription('MERGE');
     await expectLater(client.subscribe(sub), throwsArgumentError);
-    await expectLater(client.subscribeMpn(MpnSubscription('MERGE'), false),
+    await expectLater(client.subscribeMpn(MpnSubscription('MERGE')),
         throwsArgumentError);
     expect(sub.isActive(), isFalse);
     expect(calls, isEmpty);
@@ -200,7 +200,7 @@ void main() {
     sub.setItems(['corrected']);
     final mpn = MpnSubscription('MERGE', ['one'], ['field']);
     await expectLater(
-        client.subscribeMpn(mpn, false), throwsA(isA<PlatformException>()));
+        client.subscribeMpn(mpn), throwsA(isA<PlatformException>()));
     expect(mpn.isActive(), isFalse);
     expect(mpn.getStatus(), 'UNKNOWN');
     mpn.setItems(['corrected']);
@@ -368,10 +368,12 @@ void main() {
     expect(copy.getFields(), ['field']);
     final listener = _MpnEvents(sub);
     sub.addListener(listener);
-    await client.subscribeMpn(sub, false);
-    final payload = calls
+    await client.subscribeMpn(sub);
+    final arguments = calls
         .lastWhere((call) => call.method == 'LightstreamerClient.subscribeMpn')
-        .arguments['subscription'] as Map;
+        .arguments as Map<Object?, Object?>;
+    expect(arguments, isNot(contains('coalescing')));
+    final payload = arguments['subscription'] as Map<Object?, Object?>;
     await _event('MpnSubscriptionListener.onStatusChanged', {
       'mpnSubId': payload['id'],
       'status': 'ACTIVE',

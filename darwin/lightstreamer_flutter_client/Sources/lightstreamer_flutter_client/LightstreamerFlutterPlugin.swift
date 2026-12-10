@@ -682,7 +682,6 @@ public class LightstreamerFlutterPlugin: NSObject, FlutterPlugin {
     let requestedMaxFrequency = options.get("requestedMaxFrequency") as? String;
     let trigger = options.get("trigger") as? String;
     let format = options.get("notificationFormat") as? String;
-    let coalescing: Bool = call.argument("coalescing");
     try validateLists(mode, items, fields, nil, mpn: true);
     var mySub: MyMpnSubscription! = _mpnSubMap.get(mpnSubId);
     if (mySub == nil) {
@@ -722,7 +721,7 @@ public class LightstreamerFlutterPlugin: NSObject, FlutterPlugin {
     if (format != nil) {
       sub.notificationFormat = format;
     }
-    client.subscribeMPN(sub, coalescing: coalescing);
+    client.subscribeMPN(sub);
     result(nil);
   }
   

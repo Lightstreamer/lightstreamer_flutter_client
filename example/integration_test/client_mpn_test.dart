@@ -78,9 +78,9 @@ void main() {
     sub.setNotificationFormat('{}');
     device = MpnDevice();
     await client.registerForMpn(device);
-    await client.subscribeMpn(sub, false);
+    await client.subscribeMpn(sub);
     try {
-      await client.subscribeMpn(sub, false);
+      await client.subscribeMpn(sub);
       fail('Expected PlatformException');
     } on PlatformException catch(e) {
       assertEqual('Lightstreamer Internal Error', e.code);
@@ -89,7 +89,7 @@ void main() {
     
     await client.unsubscribeMpn(sub);
     sub.setTriggerExpression('0==0');
-    await client.subscribeMpn(sub, false);
+    await client.subscribeMpn(sub);
   });
 
   test('subscribeToSameObjectTwice', () async {
@@ -110,7 +110,7 @@ void main() {
     await client2.connect();
     await exps.value('onSubscriptionsUpdated');
     
-    client2.subscribeMpn(sub, false);
+    client2.subscribeMpn(sub);
     await exps.value('onSubscriptionsUpdated');
     var subs = await client2.getMpnSubscriptions();
     assertEqual(1, subs.length);
@@ -127,7 +127,7 @@ void main() {
     await client.connect();
     await exps.value('onSubscriptionsUpdated');
 
-    client.subscribeMpn(sub, false);
+    client.subscribeMpn(sub);
     await exps.value('onSubscriptionsUpdated');
     subs = await client.getMpnSubscriptions();
     assertEqual(1, subs.length);
@@ -294,7 +294,7 @@ void main() {
         subListener.fSubscription = () => exps.signal("onSubscription");
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onSubscription");
@@ -340,7 +340,7 @@ void main() {
         };
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onSubscription");
         assertNull(sub.getActualTriggerExpression());
         assertNull(sub.getActualNotificationFormat());
@@ -369,7 +369,7 @@ void main() {
         client.connect();
         await client.registerForMpn(device);
         sub.setTriggerExpression("true"); // so we are sure that the item becomes triggered
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onStatusChanged TRIGGERED");
@@ -381,7 +381,7 @@ void main() {
       });
 
       /**
-       * Verifies that, when the client overrides an active subscription using the coalescing option, the changes
+       * Verifies that, when a matching activation updates an active subscription, the changes
        * are propagated back to the subscription.
        * <p>
        * The following scenario is exercised:
@@ -389,7 +389,7 @@ void main() {
        * <li>the client subscribes to an item</li>
        * <li>the client creates a copy of the subscription</li>
        * <li>the client modifies a few parameters of the copy</li>
-       * <li>the client subscribes using the copy specifying the coalescing option</li>
+       * <li>the client activates the copy with the same matching parameters</li>
        * <li>the changes are propagated back to the original subscription</li>
        * </ul>
        */
@@ -416,9 +416,9 @@ void main() {
         subCopyListener.fSubscription = () => exps.signal("onSubscription copy");
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onSubscription");
-        client.subscribeMpn(subCopy, true);
+        client.subscribeMpn(subCopy);
         await exps.until("onSubscription copy");
         if (Platform.isAndroid) {
           await exps.until('format {"android":{"notification":{"title":"my_title_2"}}}');
@@ -428,7 +428,9 @@ void main() {
           assertEqual('{"aps":{"alert":{"title":"my_title"}}}', sub.getNotificationFormat());
         }
 
-        assertEqual(sub.getSubscriptionId(), subCopy.getSubscriptionId());
+        final subscriptionId = sub.getSubscriptionId();
+        assertNotNull(subscriptionId);
+        assertEqual(subscriptionId, subCopy.getSubscriptionId());
         assertEqual(1, (await client.getMpnSubscriptions("ALL")).length);
         var ss = await client.findMpnSubscription(sub.getSubscriptionId()!);
         assertTrue(ss == sub || ss == subCopy);
@@ -444,7 +446,7 @@ void main() {
             (code, msg) => exps.signal('onSubscriptionError $code $msg');
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onSubscriptionError 17 Data Adapter not found");
       });
 
@@ -456,7 +458,7 @@ void main() {
         client2.connect();
         await client2.registerForMpn(dev2);
         sub.setTriggerExpression("0==0");
-        client2.subscribeMpn(sub, false);
+        client2.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onStatusChanged TRIGGERED");
@@ -492,7 +494,7 @@ void main() {
         subListener.fStatusChanged = (status, ts) => exps.signal('onStatusChanged $status');
         client2.connect();
         await client2.registerForMpn(dev2);
-        client2.subscribeMpn(sub, false);
+        client2.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         client2.disconnect();
@@ -520,7 +522,7 @@ void main() {
         subListener.fStatusChanged = (status, ts) => exps.signal('onStatusChanged $status');
         client2.connect();
         await client2.registerForMpn(dev2);
-        client2.subscribeMpn(sub, false);
+        client2.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         client2.disconnect();
@@ -553,7 +555,7 @@ void main() {
         client2.connect();
         await client2.registerForMpn(dev2);
         sub.setTriggerExpression("0==0");
-        client2.subscribeMpn(sub, false);
+        client2.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onStatusChanged TRIGGERED");
@@ -604,7 +606,7 @@ void main() {
         subListener.fUnsubscription = () => exps.signal("onUnsubscription");
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onSubscription");
@@ -645,10 +647,10 @@ void main() {
         sub2Listener.fUnsubscription = () => exps.signal("onUnsubscription sub2");
 
         await client.registerForMpn(device);
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         client.connect();
         await exps.value("onSubscription sub1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onTriggered sub2");
         var subscribedLs = await client.getMpnSubscriptions("SUBSCRIBED");
         assertEqual(1, subscribedLs.length);
@@ -709,10 +711,10 @@ void main() {
         sub2Listener.fUnsubscription = () => exps.signal("onUnsubscription sub2");
 
         await client.registerForMpn(device);
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         client.connect();
         await exps.value("onSubscription sub1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onTriggered sub2");
 
         var subscribedLs = await client.getMpnSubscriptions("SUBSCRIBED");
@@ -759,7 +761,7 @@ void main() {
         var sub1Listener = new BaseMpnSubscriptionListener();
         sub1.addListener(sub1Listener);
         sub1Listener.fSubscription = () => exps.signal("onSubscription sub1");
-        sub1Listener.fUnsubscription = () => exps.signal("onUnsubscription sub1");
+        sub1Listener.fUnsubscription = () => exps.signal("onUnsubscription");
 
         var sub2 = new MpnSubscription("MERGE");
         sub2.setDataAdapter("COUNT");
@@ -771,13 +773,13 @@ void main() {
         var sub2Listener = new BaseMpnSubscriptionListener();
         sub2.addListener(sub2Listener);
         sub2Listener.fTriggered = () => exps.signal("onTriggered sub2");
-        sub2Listener.fUnsubscription = () => exps.signal("onUnsubscription sub2");
+        sub2Listener.fUnsubscription = () => exps.signal("onUnsubscription");
 
         await client.registerForMpn(device);
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         client.connect();
         await exps.value("onSubscription sub1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onTriggered sub2");
 
         var subscribedLs = await client.getMpnSubscriptions("SUBSCRIBED");
@@ -792,8 +794,8 @@ void main() {
         assertEqual(2, allLs.length);
 
         client.unsubscribeMpnSubscriptions("ALL");
-        await exps.value("onUnsubscription sub1");
-        await exps.value("onUnsubscription sub2");
+        await exps.value("onUnsubscription");
+        await exps.value("onUnsubscription");
         subscribedLs = await client.getMpnSubscriptions("SUBSCRIBED");
         assertEqual(0, subscribedLs.length);
 
@@ -816,7 +818,7 @@ void main() {
         await client.registerForMpn(device);
         // this expression is always true because the counter is >= 0
         sub.setTriggerExpression("Integer.parseInt(\${count}) > -1");
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onStatusChanged TRIGGERED");
@@ -845,7 +847,7 @@ void main() {
         subListener.fTriggered = () => exps.signal("onTriggered");
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         await exps.value("onStatusChanged SUBSCRIBED");
         await exps.value("onSubscription");
@@ -879,15 +881,16 @@ void main() {
         sub2.setItems(["count"]);
         sub2.setFields(["count"]);
         sub2.setNotificationFormat(descriptor);
+        sub2.setTriggerExpression("1==1");
         var sub2Listener = new BaseMpnSubscriptionListener();
         sub2.addListener(sub2Listener);
         sub2Listener.fSubscription = () => exps.signal("onSubscription sub2");
 
         await client.registerForMpn(device);
         client.connect();
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         await exps.value("onSubscription sub1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onSubscription sub2");
         assertEqual(2, (await client.getMpnSubscriptions(null)).length);
         assertFalse(sub1.getSubscriptionId() == sub2.getSubscriptionId());
@@ -932,9 +935,9 @@ void main() {
         client.connect();
 
         await exps.value("onSubscriptionsUpdated 0");
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         await exps.value("onSubscriptionsUpdated 1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onSubscriptionsUpdated 2");
 
         client.disconnect();
@@ -950,7 +953,7 @@ void main() {
         client.connect();
         await client.registerForMpn(device);
         assertEqual("UNKNOWN", sub.getStatus());
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged ACTIVE");
         assertEqual("ACTIVE", sub.getStatus());
         await exps.value("onStatusChanged SUBSCRIBED");
@@ -1022,9 +1025,9 @@ void main() {
         client.registerForMpn(device);
         client.connect();
         await exps.value("onSubscriptionsUpdated 0");
-        client.subscribeMpn(sub1, false);
+        client.subscribeMpn(sub1);
         await exps.value("onSubscriptionsUpdated 1");
-        client.subscribeMpn(sub2, false);
+        client.subscribeMpn(sub2);
         await exps.value("onSubscriptionsUpdated 2");
 
         client.disconnect();
@@ -1042,7 +1045,7 @@ void main() {
             (code, msg) => exps.signal('onSubscriptionError $code $msg');
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         client.unsubscribeMpn(sub);
         await exps.value("onSubscriptionError 55 The request was discarded because the operation could not be completed");
 
@@ -1058,7 +1061,7 @@ void main() {
             exps.signal('onModificationError $code $msg ($prop)');
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged REGISTERED");
         await exps.value("onSubscription");
         sub.setTriggerExpression("1==2");
@@ -1080,7 +1083,7 @@ void main() {
             exps.signal('onModificationError $code $msg ($prop)');
         client.connect();
         await client.registerForMpn(device);
-        client.subscribeMpn(sub, false);
+        client.subscribeMpn(sub);
         await exps.value("onStatusChanged REGISTERED");
         await exps.value("onSubscription");
         sub.setNotificationFormat("{}");
