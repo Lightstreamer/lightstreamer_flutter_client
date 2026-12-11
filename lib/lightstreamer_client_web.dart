@@ -3365,6 +3365,21 @@ abstract class MpnDeviceListener {
   @JSExport()
   void onSubscriptionsUpdated() {}
   /**
+   * Event handler called when the server confirms a bulk unsubscription
+   * requested through [LightstreamerClient.unsubscribeMpnSubscriptions].
+   */
+  @JSExport()
+  void onMultipleUnsubscriptions() {}
+  /**
+   * Event handler called when the server rejects a bulk unsubscription
+   * requested through [LightstreamerClient.unsubscribeMpnSubscriptions].
+   *
+   * - [errorCode] The error code sent by the server.
+   * - [errorMessage] The description sent by the server, or an empty string if no message was sent.
+   */
+  @JSExport()
+  void onMultipleUnsubscriptionsError(int errorCode, String errorMessage) {}
+  /**
    * Event handler called when an MPN device object has been suspended on the server's MPN Module.
    * 
    * An MPN device may be suspended if errors occur during push notification delivery.<BR>
@@ -3977,6 +3992,12 @@ abstract class MpnSubscriptionListener {
   @JSExport()
   void onModificationError(
       int errorCode, String errorMessage, String propertyName) {}
+  /**
+   * Event handler called when the server confirms a modification requested
+   * through [MpnSubscription.setNotificationFormat] or [MpnSubscription.setTriggerExpression].
+   */
+  @JSExport()
+  void onModification() {}
   /**
    * Event handler called each time the value of a property of [MpnSubscription] is changed.
    * 

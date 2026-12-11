@@ -255,6 +255,9 @@ class BaseMessageListener extends ClientMessageListener {
 }
 
 class BaseDeviceListener extends MpnDeviceListener {
+  void Function()? fMultipleUnsubscriptions;
+  @override
+  void onMultipleUnsubscriptions() => fMultipleUnsubscriptions?.call();
   void Function()? fSubscriptionsUpdated;
   @override
   void onSubscriptionsUpdated() => fSubscriptionsUpdated?.call();
@@ -276,6 +279,9 @@ class BaseDeviceListener extends MpnDeviceListener {
 }
 
 class BaseMpnSubscriptionListener extends MpnSubscriptionListener {
+  void Function()? fModification;
+  @override
+  void onModification() => fModification?.call();
   void Function()? fSubscription;
   @override
   void onSubscription() => fSubscription?.call();

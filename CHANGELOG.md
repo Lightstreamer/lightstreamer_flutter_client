@@ -3,6 +3,11 @@
 ## Unreleased
 *Requires Lightstreamer Server 8.0.0 or later.*
 
+**Added:** `onModification`, `onMultipleUnsubscriptions`, and
+`onMultipleUnsubscriptionsError` on Android, iOS, macOS, and Web.
+Listeners that extend the provided classes inherit no-op callbacks; 
+classes that implement the listener interfaces directly must add the new methods.
+
 **Breaking:** Call `subscribeMpn(sub)` instead of `subscribeMpn(sub, true)` or
 `subscribeMpn(sub, false)`. All new MPN activations coalesce, including calls
 that previously passed `false`. Existing server-side duplicates are not

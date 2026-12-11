@@ -546,6 +546,10 @@ class NativeBridge {
         _MpnDeviceListener_onStatusChanged(call);
       case "onSubscriptionsUpdated":
         _MpnDeviceListener_onSubscriptionsUpdated(call);
+      case "onMultipleUnsubscriptions":
+        _MpnDeviceListener_onMultipleUnsubscriptions(call);
+      case "onMultipleUnsubscriptionsError":
+        _MpnDeviceListener_onMultipleUnsubscriptionsError(call);
       case "onSuspended":
         _MpnDeviceListener_onSuspended(call);
       default:
@@ -602,6 +606,20 @@ class NativeBridge {
     runMpnDeviceListenersAsync(mpnDevId, (l) => l.onSubscriptionsUpdated(), 'onSubscriptionsUpdated');
   }
 
+  void _MpnDeviceListener_onMultipleUnsubscriptions(MethodCall call) {
+    String mpnDevId = call.arguments['mpnDevId'];
+    runMpnDeviceListenersAsync(mpnDevId, (l) => l.onMultipleUnsubscriptions(), 'onMultipleUnsubscriptions');
+  }
+
+  void _MpnDeviceListener_onMultipleUnsubscriptionsError(MethodCall call) {
+    var arguments = call.arguments;
+    String mpnDevId = arguments['mpnDevId'];
+    int errorCode = arguments['errorCode'];
+    String errorMessage = (arguments['errorMessage'] as String?) ?? '';
+    runMpnDeviceListenersAsync(
+        mpnDevId, (l) => l.onMultipleUnsubscriptionsError(errorCode, errorMessage), 'onMultipleUnsubscriptionsError');
+  }
+
   void _MpnDeviceListener_onSuspended(MethodCall call) {
     var arguments = call.arguments;
     String mpnDevId = arguments['mpnDevId'];
@@ -626,6 +644,8 @@ class NativeBridge {
         _MpnSubscriptionListener_onPropertyChanged(call);
       case "onModificationError":
         _MpnSubscriptionListener_onModificationError(call);
+      case "onModification":
+        _MpnSubscriptionListener_onModification(call);
       default:
         if (channelLogger.isErrorEnabled()) {
           channelLogger.error("Unknown method ${call.method}", null);
@@ -720,6 +740,11 @@ class NativeBridge {
     runMpnSubscriptionListenersAsync(mpnSubId, (l) => l.onModificationError(errorCode, errorMessage, propertyName), 'onModificationError');
   }
 
+  void _MpnSubscriptionListener_onModification(MethodCall call) {
+    String mpnSubId = call.arguments['mpnSubId'];
+    runMpnSubscriptionListenersAsync(mpnSubId, (l) => l.onModification(), 'onModification');
+  }
+
   void runClientListenersAsync(String clientId, void Function(ClientListener) cb, String listenerName) {
     var client = _clientMap[clientId];
     if (client == null) {
@@ -766,7 +791,7 @@ class NativeBridge {
       return;
     }
     for (var l in device.getListeners()) {
-      scheduleMicrotask(() => cb(l));
+        scheduleMicrotask(() => cb(l));
     }
   }
 

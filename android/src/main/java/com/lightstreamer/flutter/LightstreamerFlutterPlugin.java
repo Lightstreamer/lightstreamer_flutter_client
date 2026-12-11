@@ -1417,12 +1417,15 @@ class MyMpnDeviceListener implements MpnDeviceListener {
 
     @Override
     public void onMultipleUnsubscriptions() {
-        // TODO
+        invoke("onMultipleUnsubscriptions");
     }
 
     @Override
     public void onMultipleUnsubscriptionsError(int errorCode, @Nullable String errorMessage) {
-        // TODO
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("errorCode", errorCode);
+        arguments.put("errorMessage", errorMessage);
+        invoke("onMultipleUnsubscriptionsError", arguments);
     }
 
     void invoke(String method, Map<String, Object> arguments) {
@@ -1542,7 +1545,7 @@ class MyMpnSubscriptionListener implements MpnSubscriptionListener {
 
     @Override
     public void onModification() {
-        // TODO
+        invoke("onModification", new HashMap<>());
     }
 
     void invoke(String method, Map<String, Object> arguments) {

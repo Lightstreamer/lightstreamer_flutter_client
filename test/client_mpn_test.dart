@@ -177,6 +177,35 @@ void main() {
       });
 
       /**
+       * Verifies that, when the client modifies an active subscription, the changes
+       * are propagated back to the subscription.
+       * <p>
+       * The following scenario is exercised:
+       * <ul>
+       * <li>the client subscribes to an item</li>
+       * <li>the changes are propagated back to the original subscription</li>
+       * </ul>
+       */
+      test('subscribe onModification', () async {
+        subListener._onSubscription = () => exps.signal("onSubscription");
+        subListener._onModification = () => exps.signal("onModification");
+        client.connect();
+        client.registerForMpn(device);
+        client.subscribeMpn(sub);
+        await exps.value("onSubscription");
+        assertNull(sub.getActualTriggerExpression());
+        assertNull(sub.getActualNotificationFormat());
+
+        sub.setTriggerExpression("0<1");
+        assertEqual("0<1", sub.getTriggerExpression());
+        await exps.value("onModification");
+
+        sub.setNotificationFormat(FirebaseMpnBuilder().setTitle("my_title_2").build());
+        assertEqual("{\"webpush\":{\"notification\":{\"title\":\"my_title_2\"}}}", sub.getNotificationFormat());
+        await exps.value("onModification");
+      });
+
+      /**
        * Verifies that, when the client modifies a TRIGGERED subscription, the state changes to SUBSCRIBED.
        */
       test('subscribe modify reactivate', () async {
@@ -269,6 +298,35 @@ void main() {
         await exps.value("onStatusChanged UNKNOWN");
         await exps.value("onUnsubscription");
         assertEqual("UNKNOWN", sub.getStatus());
+      });
+
+      /**
+       * Verifies that the client unsubscribes from multiple MPN items.
+       */
+      test('unsubscribe onMultipleUnsubscriptions', () async {
+        subListener._onSubscription = () => exps.signal("onSubscription");
+        devListener._onMultipleUnsubscriptions = () => exps.signal("onMultipleUnsubscriptions");
+        client.connect();
+        client.registerForMpn(device);
+        client.subscribeMpn(sub);
+        await exps.value("onSubscription");
+
+        client.unsubscribeMpnSubscriptions(null);
+        await exps.value("onMultipleUnsubscriptions");
+      });
+
+      /**
+       * Verifies that the client unsubscribes from multiple MPN items.
+       */
+      test('unsubscribe empty onMultipleUnsubscriptions', () async {
+        devListener._onRegistered = () => exps.signal("onRegistered");
+        devListener._onMultipleUnsubscriptions = () => exps.signal("onMultipleUnsubscriptions");
+        client.connect();
+        client.registerForMpn(device);
+        await exps.value("onRegistered");
+
+        client.unsubscribeMpnSubscriptions(null);
+        await exps.value("onMultipleUnsubscriptions");
       });
 
       /**
@@ -792,6 +850,9 @@ void main() {
 } // main
 
 class BaseDeviceListener extends MpnDeviceListener {
+  void Function()? _onMultipleUnsubscriptions;
+  @override
+  void onMultipleUnsubscriptions() => _onMultipleUnsubscriptions?.call();
   void Function()? _onSubscriptionsUpdated;
   @override
   void onSubscriptionsUpdated() => _onSubscriptionsUpdated?.call();
@@ -807,6 +868,9 @@ class BaseDeviceListener extends MpnDeviceListener {
 }
 
 class BaseMpnSubscriptionListener extends MpnSubscriptionListener {
+  void Function()? _onModification;
+  @override
+  void onModification() => _onModification?.call();
   void Function()? _onSubscription;
   @override
   void onSubscription() => _onSubscription?.call();

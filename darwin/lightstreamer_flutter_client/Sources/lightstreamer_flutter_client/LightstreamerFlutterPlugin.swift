@@ -1534,6 +1534,17 @@ class MyMpnDeviceListener : MPNDeviceDelegate {
   func mpnDeviceDidUpdateSubscriptions(_ device: MPNDevice) {
     invoke("onSubscriptionsUpdated");
   }
+
+  func mpnDeviceDidUnsubscribeMultiple(_ device: MPNDevice) {
+    invoke("onMultipleUnsubscriptions");
+  }
+
+  func mpnDevice(_ device: MPNDevice, didFailMultipleUnsubscriptionsWithErrorCode code: Int, message: String?) {
+    var arguments = [String:Any?]();
+    arguments.put("errorCode", code);
+    arguments.put("errorMessage", message);
+    invoke("onMultipleUnsubscriptionsError", arguments);
+  }
   
   func mpnDeviceDidResetBadge(_ device: MPNDevice) {
     // TODO to be implemented
@@ -1644,6 +1655,10 @@ class MyMpnSubscriptionListener : MPNSubscriptionDelegate {
     invoke("onPropertyChanged", arguments);
   }
   
+  func mpnSubscriptionDidModify(_ subscription: MPNSubscription) {
+    invoke("onModification", [String:Any?]());
+  }
+
   func mpnSubscription(_ subscription: MPNSubscription, didFailModificationWithErrorCode code: Int, message: String?, property: String) {
     var arguments = [String:Any?]()
     arguments.put("errorCode", code);
