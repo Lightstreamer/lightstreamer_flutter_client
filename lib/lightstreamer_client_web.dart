@@ -15,7 +15,7 @@
  */
 /// **Lightstreamer Web Client SDK.**
 @JS('lightstreamer')
-library lightstreamer_client_web;
+library;
 
 import 'dart:js_interop';
 
