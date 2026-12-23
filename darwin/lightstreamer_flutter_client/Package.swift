@@ -18,8 +18,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(
             url: "https://github.com/Lightstreamer/Lightstreamer-lib-client-swift.git",
-            // TODO: Upgrade to version for Server 8.0-alpha when it becomes available.
-            branch: "dev-5.4.0-tlcp2.6.0"
+            .upToNextMinor(from: "7.0.0-alpha.1")
         )
     ],
     targets: [
