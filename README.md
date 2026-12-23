@@ -150,7 +150,7 @@ However, both libraries document the thrown exceptions when discussing the metho
 
 ### Push Notifications
 
-Push Notifications (MPN) are a means to receive messages from the Lightstreamer Server even if the app is in background or not even running. For further information, please refer to chapter 5 in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf)
+Push Notifications (MPN) are a means to receive messages from the Lightstreamer Server even if the app is in background or not even running. For further information, please refer to chapter 5 in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)
 
 Push Notifications are available on the following platforms:
 
@@ -336,7 +336,7 @@ For further information, see the [APNs documentation](https://developer.apple.co
 
 #### Subscribe to Push Notifications
 
-Before you can use MPN services, you need to configure the Lightstreamer MPN module (read carefully the section  `Mobile and Web Push Notifications` in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf)).
+Before you can use MPN services, you need to configure the Lightstreamer MPN module (read carefully the section  `Mobile and Web Push Notifications` in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)).
 
 Then you can create a `MpnDevice`, which represents a specific app running on a specific mobile device.
 
@@ -367,7 +367,7 @@ The notification format lets you specify how to format the notification message.
 
 The optional  trigger expression  lets you specify  when to send  the notification message: it is a boolean expression, in Java language, that when evaluates to true triggers the sending of the notification. If not specified, a notification is sent each time the Data Adapter produces an update.
 
-For more information, see the `Mobile and Web Push Notifications` chapter in the [General Concepts Guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf).
+For more information, see the `Mobile and Web Push Notifications` chapter in the [General Concepts Guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf).
 
 ## Getting Started (Web)
 
@@ -494,7 +494,7 @@ LightstreamerClient.setLoggerProvider(provider);
 
 The library offers support for Web Push Notifications on Apple platforms through **Apple Push Notification Service (APNs)** and Google platforms through **Firebase Cloud Messaging (FCM)**. With Web Push, subscriptions deliver their updates through push notifications even when the application is offline.
 
-Before you can use MPN services, you need to configure the Lightstreamer MPN module (read carefully the section  `Mobile and Web Push Notifications` in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf)).
+Before you can use MPN services, you need to configure the Lightstreamer MPN module (read carefully the section  `Mobile and Web Push Notifications` in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)).
 
 To receive notifications, you need to subscribe to a `MpnSubscription`: it contains subscription details and the listener needed to monitor its status.
 
@@ -518,7 +518,7 @@ The notification format lets you specify how to format the notification message.
 
 The optional  trigger expression  lets you specify  when to send  the notification message: it is a boolean expression, in Java language, that when evaluates to true triggers the sending of the notification. If not specified, a notification is sent each time the Data Adapter produces an update.
 
-For more information, see the `Mobile and Web Push Notifications` chapter in the [General Concepts Guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf) and the
+For more information, see the `Mobile and Web Push Notifications` chapter in the [General Concepts Guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf) and the
 the [Firebase Cloud Messaging docs](https://firebase.google.com/docs/cloud-messaging/flutter/client).
 
 ## See Also
@@ -533,7 +533,7 @@ the [Firebase Cloud Messaging docs](https://firebase.google.com/docs/cloud-messa
 ## Compatibility
 
 * Dart 3.3.0 or later and Flutter 3.7.0 or later are required.
-* The Plugin requires Lightstreamer Server 8.0.0 or later
+* The Plugin requires Lightstreamer Server 8.0.0-alpha.1 or later
 * On Android devices, Android 8 (API 26) or later is required.
 * On iOS devices, iOS 13.0 or later is required.
 * On macOS desktops, macOS 11 (Big Sur) or later is required.
