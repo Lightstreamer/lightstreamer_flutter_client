@@ -1,31 +1,44 @@
 # Lightstreamer Flutter Plugin Changelog
 
-## Unreleased
-*Requires Lightstreamer Server 8.0.0 or later.*
+## 3.0.0-alpha.1
+*Compatible with Lightstreamer Server since 8.0.0-alpha1*<br/>
+*Compatible with Android 8 (API 26)*<br/>
+*Compatible with iOS 13*<br/>
+*Compatible with macOS 11 (Big Sur)*<br/>
+*Compatible with Windows 10*<br/>
+*Compatible with Dart 3.3.0*<br/>
+*Compatible with Flutter 3.7.0*<br/>
+*Not compatible with code developed for the previous version*<br/>
+*Requires a Metadata Adapter based on the v9+ Java In-Process Adapter SDK. A pre-v9 Metadata Adapter requires `support_LiteralBased_subscriptions` to be enabled for that adapter (see compatibility notes below).*<br/>
+*Based on Lightstreamer Android Client SDK 6.0.0-alpha.1*<br/>
+*Based on Lightstreamer Swift Client SDK 7.0.0-alpha.1*<br/>
+*Based on Lightstreamer Web Client SDK 10.0.0-alpha.1*<br/>
+*Based on Lightstreamer C++ Client SDK 2.0.0-alpha.1*<br/>
+*Made available on 23 Dec 2026.*
 
-**Added:** `onModification`, `onMultipleUnsubscriptions`, and
-`onMultipleUnsubscriptionsError` on Android, iOS, macOS, and Web.
-Listeners that extend the provided classes inherit no-op callbacks; 
-classes that implement the listener interfaces directly must add the new methods.
+**Changed (breaking):** Removed Item Group and Field Schema support, including `setItemGroup`, `getItemGroup`, `setFieldSchema`, and `getFieldSchema` from `Subscription` and `MpnSubscription`, and `setCommandSecondLevelFieldSchema` and `getCommandSecondLevelFieldSchema` from `Subscription`. Migrate to explicit lists through the constructors or `setItems`, `setFields`, and `setCommandSecondLevelFields`. Item and field lists must be configured before subscribing or activating MPN subscriptions; constructing an initially unconfigured subscription remains supported.
 
-**Breaking:** Call `subscribeMpn(sub)` instead of `subscribeMpn(sub, true)` or
-`subscribeMpn(sub, false)`. All new MPN activations coalesce, including calls
-that previously passed `false`. Existing server-side duplicates are not
-automatically cleaned up.
+**New:** Ordinary subscriptions accept any non-empty item or field name, including COMMAND second-level fields and item names derived from COMMAND keys. MPN item and field names must be non-empty and cannot contain a literal space (U+0020); other whitespace, numeric-only names, reserved characters, and Unicode remain allowed.
 
-**Breaking:** Removed item-group, field-schema and COMMAND second-level
-field-schema accessors. Use explicit item and field lists instead, including
-for MPN subscriptions. Lists and names must be non-empty when configured;
-names may contain spaces, numeric-only strings, Unicode and control characters.
-Inactive list setters accept null; both lists are required before subscribing.
+**New:** Added Data Adapter and Metadata Adapter health notifications through `ClientListener.onDataAdapterStateChange(state, dataAdapterName)` and `ClientListener.onMetadataAdapterStateChange(state)`.
 
-**Breaking:** `onItemLostUpdates` now requires `bool isOverflow`. Server
-overflow reports true; Data Adapter loss reports false, with -1 for an unknown
-count. The second-level overflow callback is unchanged.
+**New:** Added support for `STALE` and `RESUME` item notifications through `SubscriptionListener.onItemStale` and `SubscriptionListener.onItemResume`.
 
-**Added:** Adapter health callbacks, item stale/resume callbacks and Web MPN
-copy constructors. MPN property events retain the names `group` and `schema`,
-but getters now expose the corresponding explicit lists.
+**Changed (breaking):** Replaced the three-argument loss callback with `onItemLostUpdates(itemName, itemPos, lostUpdates, isOverflow)`. `isOverflow` is true for Server buffer overflow (`OV`) and false for Data Adapter loss (`LOST`); `lostUpdates` is -1 when the count is unavailable.
+
+Second-level COMMAND stale, resume, and loss notifications are ignored. Second-level Server overflow continues through the unchanged `onCommandSecondLevelItemLostUpdates(lostUpdates, key)` callback.
+
+**New:** Added support for session creation error `12`, reported through `ClientListener.onServerError` when the Metadata Adapter uses the pre-v9 Java In-Process Adapter SDK and does not support explicit-list subscriptions. The `support_LiteralBased_subscriptions` setting can restore compatibility subject to its documented conditions; this setting applies to the individual Adapter.
+
+**New:** Documented subscription errors reported through `SubscriptionListener.onSubscriptionError` with v9+ Data Adapters:
+
+- `6`: The subscription request cannot be evaluated because the Data Adapter is disabled.
+- `63`: The Data Adapter refused the subscription.
+- `64`: The Data Adapter threw an unchecked exception while managing the subscription request.
+
+**Changed (breaking):** `LightstreamerClient.subscribeMpn` now takes only the MPN subscription. Remove the boolean argument from existing calls. All MPN subscriptions are coalescing; passing `false` has no replacement.
+
+**Added:** Added `MpnSubscriptionListener.onModification` to notify listeners when an MPN subscription is successfully modified. Added `MpnDeviceListener.onMultipleUnsubscriptions` and `MpnDeviceListener.onMultipleUnsubscriptionsError(errorCode, errorMessage)` to report the success or failure of a bulk MPN unsubscription request.
 
 
 ## 2.4.0
