@@ -359,7 +359,7 @@ var data = {
 var format = FirebaseMpnBuilder().setData(data).build();
 sub.setNotificationFormat(format);
 sub.setTriggerExpression("Double.parseDouble(\$[2])>45.0");
-await client.subscribe(sub, true);
+await client.subscribe(sub);
 ```
 
 The notification format lets you specify how to format the notification message. It can contain a special syntax that lets you compose the message with the content of the subscription updates 
@@ -510,7 +510,7 @@ var data = {
 var format = FirebaseMpnBuilder().setData(data).build();
 sub.setNotificationFormat(format);
 sub.setTriggerExpression("Double.parseDouble(\$[2])>45.0");
-client.subscribe(sub, true);
+client.subscribe(sub);
 ```
 
 The notification format lets you specify how to format the notification message. It can contain a special syntax that lets you compose the message with the content of the subscription updates 
